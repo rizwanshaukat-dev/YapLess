@@ -56,11 +56,33 @@ YapLess requests no host permissions and has no background process.
 
 ## Privacy
 
-Everything happens on your device. YapLess stores only your settings, and only for the current browser session. It never stores or transmits form content. See [PRIVACY.md](PRIVACY.md) (to be added).
+Everything happens on your device. YapLess stores only your settings, and only for the current browser session. It never stores or transmits form content. See [PRIVACY.md](PRIVACY.md).
+
+## Known limitations
+
+- **Not yet verified on a real university portal.** It has been tested only against the fictional pages in `mock-portal/`.
+- It skips questions that use a different scale from the rest of the form (for example a 1–10 question on a 1–5 form). Answer those yourself.
+- It can't reach forms inside an embedded frame from another website.
+- If a portal's star control ignores script-generated clicks, YapLess reports those questions as not filled rather than pretending.
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Requires Node.js 18 or later.
+
+```bash
+npm install                  # dev-only: Playwright for browser tests
+npx playwright install chromium
+npm test                     # unit tests (no browser)
+npm run test:e2e             # simulated browser tests against mock-portal/
+```
+
+The browser tests load a **test-only** copy of the extension (built into `.test-extension/`) that adds localhost access, because automation can't click the toolbar icon to grant `activeTab`. The shipped `extension/` folder is never changed.
+
+**Simulated test results are not real-portal results.** See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
+
+## Reporting bugs
+
+Open a GitHub issue with your browser and version, what you expected, and the status message YapLess showed. Don't include personal data, student IDs, passwords, or cookies.
 
 ## License
 
