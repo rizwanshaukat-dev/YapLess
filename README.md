@@ -2,7 +2,7 @@
 
 *Less typing. More surviving university.*
 
-YapLess is a free, open-source browser extension for **Chrome** and **Microsoft Edge**. It speeds up the repetitive faculty and subject feedback forms many universities ask students to fill in. It suggests star ratings within a range you choose and writes short, respectful feedback from local templates. You then review everything and submit the form yourself.
+YapLess is a free, open-source browser extension for **Chrome**, **Microsoft Edge**, **Opera** and **Firefox**. It speeds up the repetitive faculty and subject feedback forms many universities ask students to fill in. It suggests star ratings within a range you choose and writes short, respectful feedback from local templates. You then review everything and submit the form yourself.
 
 > **Status: early development.** Nothing is released yet. So far YapLess has only been tested against a fictional mock portal (`mock-portal/`). It has **not** been verified on any real university portal.
 
@@ -38,9 +38,24 @@ No store release exists yet. To try the development version:
 2. Open `edge://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the `extension/` folder.
 
+**Opera**
+1. Download or clone this repository.
+2. Open `opera://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the `extension/` folder.
+
+**Firefox** (version 140 or later)
+1. Download or clone this repository, then run `npm run package`. This creates `dist/firefox/`, a copy of the extension with the extra manifest settings Firefox needs.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and select `dist/firefox/manifest.json`.
+4. Temporary add-ons are removed when Firefox closes. A signed Firefox release would install permanently.
+
+Chrome, Edge and Opera share one package (`dist/yapless-<version>-chromium.zip`). Firefox gets its own package (`dist/yapless-<version>-firefox.zip`), built from the same code with a few extra manifest settings.
+
 A listing on Microsoft Edge Add-ons is planned. An Edge listing does not install the extension in Chrome, so Chrome users load it as shown above or from a GitHub release zip.
 
 ## How to use
+
+The first time you open YapLess, a short guided tour points out each control. You can skip it, and replay it any time with the **?** button.
 
 1. Open a feedback form on your portal.
 2. Click the YapLess icon.
@@ -54,7 +69,7 @@ A listing on Microsoft Edge Add-ons is planned. An Edge listing does not install
 |---|---|
 | `activeTab` | Lets YapLess read and fill the page you're on, **only after you click its icon**. It gets no access to any other tab or site. |
 | `scripting` | Runs YapLess's own bundled code on that page when you click **Populate Feedback**. No code is downloaded. |
-| `storage` | Remembers your settings for the current browser session, using `chrome.storage.session`. They're cleared when the browser closes. |
+| `storage` | Remembers your settings for the current browser session (`storage.session`, cleared when the browser closes), and whether you've seen the guided tour (`storage.local`). |
 
 YapLess requests no host permissions and has no background process.
 
