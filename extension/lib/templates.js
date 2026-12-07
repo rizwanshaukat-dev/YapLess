@@ -87,6 +87,35 @@ export const TEMPLATES = Object.freeze({
     ]
   },
 
+  // Direct criticism, stated politely: names problems plainly, never insults or exaggerates.
+  critical: {
+    openers: [
+      ['any', 'I would like to share some honest concerns about this semester.'],
+      ['any', 'My experience this semester did not fully meet my expectations.'],
+      ['faculty', 'I respect the instructor’s effort, but several aspects of the teaching did not work well for me.'],
+      ['subject', 'This course did not meet my expectations in several areas.']
+    ],
+    bodies: [
+      ['any', 'The pace was often too fast to follow comfortably.'],
+      ['any', 'Expectations for assessments were not communicated clearly.'],
+      ['any', 'Feedback on submitted work was slow or limited.'],
+      ['any', 'The material was difficult to follow without extra support.'],
+      ['faculty', 'Concepts were not always explained clearly.'],
+      ['faculty', 'There was little opportunity to ask questions during class.'],
+      ['faculty', 'Classes often felt disorganised and hard to follow.'],
+      ['faculty', 'Difficult topics were covered too quickly for most students to keep up.'],
+      ['subject', 'The course content felt poorly organised.'],
+      ['subject', 'The workload felt heavier than the course seemed to justify.'],
+      ['subject', 'Assessments did not always match what was covered in class.'],
+      ['subject', 'The learning materials were not very helpful for understanding the topics.']
+    ],
+    closers: [
+      ['any', 'I share this respectfully, in the hope that future students benefit.'],
+      ['any', 'I hope this feedback is taken constructively and leads to improvements.'],
+      ['faculty', 'I believe these points can be addressed, and I hope this feedback helps.']
+    ]
+  },
+
   general: {
     openers: [
       ['any', 'Overall, the semester was a good learning experience.'],

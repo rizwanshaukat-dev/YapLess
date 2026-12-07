@@ -96,6 +96,25 @@ test('unknown mode is an error', () => {
   assert.equal(generateFeedback({ mode: 'angry' }, seededRng(1)).ok, false);
 });
 
+test('critical style exists, has enough variety for each audience and stays polite', () => {
+  assert.ok(FEEDBACK_MODES.includes('critical'));
+  for (const audience of AUDIENCES) {
+    const texts = new Set();
+    for (let seed = 0; seed < 40; seed++) {
+      const r = generateFeedback({ mode: 'critical', audience }, seededRng(seed));
+      assert.ok(r.ok, r.error);
+      texts.add(r.text);
+    }
+    assert.ok(texts.size >= 10, `${audience}: only ${texts.size} variants`);
+  }
+});
+
+test('no template is rude, insulting or exaggerated', () => {
+  for (const [, t] of allSentences) {
+    assert.doesNotMatch(t, /\b(stupid|useless|worst|terrible|awful|lazy|incompetent|pathetic|waste|horrible|never|always late|hate)\b/i, t);
+  }
+});
+
 test('templates never mention AI and contain no names, numbers or gendered pronouns', () => {
   for (const [, t] of allSentences) {
     assert.doesNotMatch(t, /\b(AI|artificial|generated|GPT|model)\b/i, t);

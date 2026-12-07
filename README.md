@@ -9,7 +9,7 @@ YapLess is a free, open-source browser extension for **Chrome** and **Microsoft 
 ## What it does
 
 - Generates an independent rating for each question, always within your chosen minimum and maximum.
-- Writes feedback from built-in templates (general, positive, balanced, constructive, or your own text). It never invents facts about a teacher or course.
+- Writes feedback from built-in templates (general, positive, balanced, constructive, critical but respectful, or your own text). It never invents facts about a teacher or course.
 - Lets you choose which comment boxes to fill.
 - Fills only fields it can identify with confidence, then checks that each change actually took effect.
 

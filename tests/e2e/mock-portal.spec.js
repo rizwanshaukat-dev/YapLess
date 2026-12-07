@@ -59,6 +59,17 @@ test.describe('cui-style (primary target, markup guessed)', () => {
     await closeAll(page, popup);
   });
 
+  test('Low ratings with the critical-but-respectful style', async ({ extContext, ext, control }) => {
+    const f = { extContext, ext, control };
+    const { page, popup, outcome, p } = await run(f, '/cui-style/evaluation.html?type=teacher&id=6',
+      { ratingMode: 'low', feedbackMode: 'critical' });
+    expect(outcome.kind, outcome.text).toBe('ok');
+    expectNoHarm(p);
+    expect(p.state.ratings.every(inRange(2, 3)), JSON.stringify(p.state.ratings)).toBe(true);
+    expect(p.state.comments).toMatch(/not|concern|difficult|too|little|slow/i);
+    await closeAll(page, popup);
+  });
+
   test('survey list page is refused and nothing is clicked', async ({ extContext, ext, control }) => {
     const f = { extContext, ext, control };
     await setSettings(f.control, {});
