@@ -4,6 +4,8 @@ All notable changes to YapLess are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08 (beta)
+
 ### Added
 - Manifest V3 extension for Chrome, Edge, Opera and Firefox (140+) with only `activeTab`, `scripting` and `storage` permissions.
 - Popup with rating modes (High 4–5, Low, Custom), written-feedback styles (General, Positive, Balanced, Respectful and constructive, Custom), a comment-box picker, and Populate and Reset buttons.

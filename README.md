@@ -6,7 +6,7 @@
 
 YapLess is a free, open-source browser extension for **Chrome**, **Microsoft Edge**, **Opera** and **Firefox**. It speeds up the repetitive faculty and subject feedback forms many universities ask students to fill in. It suggests star ratings within a range you choose and writes short, respectful feedback from local templates. You then review everything and submit the form yourself.
 
-> **Status: early development.** Nothing is released yet. So far YapLess has only been tested against a fictional mock portal (`mock-portal/`). It has **not** been verified on any real university portal.
+> **Status: beta (v0.1.0).** YapLess has been tested only against a fictional mock portal (`mock-portal/`). It has **not** been verified on the real COMSATS evaluation forms yet, because those open only after exams. Always check every answer before you submit.
 
 YapLess is designed for the teacher and course evaluation forms on the **COMSATS University Islamabad** student portal. Its detection is generic, so it may also work on similar portals.
 
@@ -26,34 +26,37 @@ YapLess is designed for the teacher and course evaluation forms on the **COMSATS
 - It never presents template text as AI-generated.
 - It never touches fields it isn't sure about, such as disabled, read-only, already-answered, or unrelated fields.
 
-## Install (development build)
+## Install
 
-No store release exists yet. To try the development version:
+YapLess isn't in any browser store. You install it from a **GitHub release** in about two minutes.
 
-**Chrome**
-1. Download or clone this repository.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the `extension/` folder.
+### Chrome, Edge or Opera
 
-**Microsoft Edge**
-1. Download or clone this repository.
-2. Open `edge://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the `extension/` folder.
+1. Go to the [Releases page](https://github.com/rizwanshaukat-dev/YapLess/releases) and download **`yapless-<version>-chromium.zip`**.
+2. Unzip it into a folder you'll keep, for example `DocumentsYapLess`. **Don't delete or move this folder later**, because the browser loads YapLess from it.
+3. Open the extensions page:
+   - Chrome: `chrome://extensions`
+   - Edge: `edge://extensions`
+   - Opera: `opera://extensions`
+4. Turn on **Developer mode** (a switch on that page).
+5. Click **Load unpacked** and select the folder you unzipped (the one that contains `manifest.json`).
+6. Click the puzzle-piece icon in the toolbar and **pin** YapLess.
 
-**Opera**
-1. Download or clone this repository.
-2. Open `opera://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the `extension/` folder.
+**To update:** download the new zip, unzip it over the same folder, and click the reload ↻ button on YapLess in the extensions page.
 
-**Firefox** (version 140 or later)
-1. Download or clone this repository, then run `npm run package`. This creates `dist/firefox/`, a copy of the extension with the extra manifest settings Firefox needs.
+The browser may label YapLess as a "developer mode" extension. That's normal for extensions installed this way.
+
+### Firefox (version 140 or later)
+
+1. Download **`yapless-<version>-firefox.zip`** from the [Releases page](https://github.com/rizwanshaukat-dev/YapLess/releases) and unzip it.
 2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on…** and select `dist/firefox/manifest.json`.
-4. Temporary add-ons are removed when Firefox closes. A signed Firefox release would install permanently.
+3. Click **Load Temporary Add-on…** and select `manifest.json` in the unzipped folder.
 
-Chrome, Edge and Opera share one package (`dist/yapless-<version>-chromium.zip`). Firefox gets its own package (`dist/yapless-<version>-firefox.zip`), built from the same code with a few extra manifest settings.
+Firefox removes temporary add-ons when it closes, so you'll need to repeat step 3 after each restart. A signed Firefox build that installs permanently may come later.
 
-A listing on Microsoft Edge Add-ons is planned. An Edge listing does not install the extension in Chrome, so Chrome users load it as shown above or from a GitHub release zip.
+### From source (developers)
+
+Clone the repository and load the `extension/` folder with **Load unpacked** (Chrome, Edge, Opera). For Firefox, run `npm run package` and load `dist/firefox/manifest.json`.
 
 ## How to use
 
