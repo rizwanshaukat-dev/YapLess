@@ -60,7 +60,7 @@ Fill university teacher and course feedback forms (ratings and comments) from lo
 Collects no user data. No data is sold, transferred or used for unrelated purposes.
 
 ## Assets checklist
-- [ ] Store logo 300×300 PNG
+- [x] Store logo 300×300 PNG (`docs/store/logo-300.png`, rebuilt by `scripts/icons/build-icons.ps1`)
 - [ ] Screenshots 1280×800 or 640×400, taken on the **mock portal** (no real student data), captioned "Demo on a test page"
 - [ ] Privacy policy URL (PRIVACY.md on GitHub, needs the repo to be public)
 - [ ] Package: `npm run package` → `dist/yapless-<version>.zip`

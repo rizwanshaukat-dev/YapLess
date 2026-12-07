@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/store/logo-300.png" alt="YapLess logo: a smiling clipboard in sunglasses and a graduation cap, holding a star wand" width="220"></p>
+
 # YapLess
 
 *Less typing. More surviving university.*
