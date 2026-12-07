@@ -86,7 +86,8 @@ function main() {
     firefox: firefoxManifest(manifest)
   };
   for (const [target, m] of Object.entries(targets)) {
-    const entries = files.map((f) => (f.name === 'manifest.json'
+    // Chromium ships the committed manifest byte-for-byte; only Firefox gets a rewritten one.
+    const entries = files.map((f) => (f.name === 'manifest.json' && m !== manifest
       ? { name: f.name, data: Buffer.from(JSON.stringify(m, null, 2) + '\n') } : f));
     const dir = join(root, 'dist', target);
     rmSync(dir, { recursive: true, force: true });
