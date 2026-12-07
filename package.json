@@ -8,6 +8,11 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/unit/*.test.js\"",
-    "test:unit": "node --test \"tests/unit/*.test.js\""
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "playwright test",
+    "test:all": "npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }

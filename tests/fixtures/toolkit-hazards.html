@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teacher Evaluation (test fixture)</title>
+</head>
+<body>
+<!--
+  TEST FIXTURE (not a mock of any real page). Four Toolkit-Rating-style controls:
+    Q1, Q2  normal                              -> must be filled
+    Q3      registered with AutoPostBack:true   -> must be refused (a click would post the form)
+    Q4      stars inside a link to another page -> must be refused (a click would navigate)
+  window.__fx records any navigation attempt or form submission.
+-->
+<form id="aspnetForm" method="post" action="./nowhere.aspx">
+<table>
+  <tbody id="rows"></tbody>
+</table>
+<input type="submit" id="btnSubmit" value="Submit">
+</form>
+<script>
+  window.__fx = { submits: 0, navigations: 0 };
+  document.addEventListener('submit', (e) => { e.preventDefault(); __fx.submits++; }, true);
+  const qs = ['The teacher explains clearly.', 'The teacher is punctual.', 'The teacher is fair.', 'The teacher is helpful.'];
+  const rows = document.getElementById('rows');
+  qs.forEach((q, i) => {
+    const id = `ctl00_gv_ctl0${i + 2}_Rating1`;
+    const href = i === 3 ? 'other-page.html' : 'javascript:void(0)';
+    rows.insertAdjacentHTML('beforeend', `<tr><td>${i + 1}</td><td>${q}</td><td><div id="${id}">
+      <input type="hidden" id="${id}_RatingExtender_ClientState" value="0">
+      <a href="${href}" id="${id}_A" title="0">` +
+      [1, 2, 3, 4, 5].map((v) => `<span class="ratingItem emptyRatingStar">&nbsp;</span>`).join('') +
+      `</a></div></td></tr>`);
+  });
+  document.querySelectorAll('[id$="_RatingExtender_ClientState"]').forEach((hidden) => {
+    const a = hidden.nextElementSibling;
+    const stars = [...a.children];
+    let hover = 0;
+    stars.forEach((s, k) => {
+      s.addEventListener('mouseover', () => { hover = k + 1; });
+      s.addEventListener('click', () => {
+        hidden.value = String(hover);
+        a.title = String(hover);
+        stars.forEach((x, j) => { x.className = 'ratingItem ' + (j < hover ? 'savedRatingStar' : 'emptyRatingStar'); });
+        if (a.dataset.postback) document.getElementById('aspnetForm').requestSubmit();
+      });
+    });
+    a.addEventListener('click', (e) => {
+      if (!/^javascript:/.test(a.getAttribute('href'))) { e.preventDefault(); __fx.navigations++; }
+      else e.preventDefault();
+    });
+  });
+  document.getElementById('ctl00_gv_ctl04_Rating1_A').dataset.postback = '1';
+</script>
+<script type="text/javascript">
+//<![CDATA[
+Sys.Application.add_init(function() {
+    $create(Sys.Extended.UI.RatingBehavior, {"AutoPostBack":false,"ClientStateFieldID":"ctl00_gv_ctl02_Rating1_RatingExtender_ClientState","MaxRating":5,"id":"ctl00_gv_ctl02_Rating1_RatingExtender"}, null, null, $get("ctl00_gv_ctl02_Rating1"));
+});
+Sys.Application.add_init(function() {
+    $create(Sys.Extended.UI.RatingBehavior, {"AutoPostBack":true,"ClientStateFieldID":"ctl00_gv_ctl04_Rating1_RatingExtender_ClientState","MaxRating":5,"id":"ctl00_gv_ctl04_Rating1_RatingExtender"}, null, null, $get("ctl00_gv_ctl04_Rating1"));
+});
+//]]>
+</script>
+</body>
+</html>
