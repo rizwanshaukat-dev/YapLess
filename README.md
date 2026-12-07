@@ -6,6 +6,10 @@ YapLess is a free, open-source browser extension for **Chrome** and **Microsoft 
 
 > **Status: early development.** Nothing is released yet. So far YapLess has only been tested against a fictional mock portal (`mock-portal/`). It has **not** been verified on any real university portal.
 
+YapLess is designed for the teacher and course evaluation forms on the **COMSATS University Islamabad** student portal. Its detection is generic, so it may also work on similar portals.
+
+> **Unofficial.** YapLess is an independent student project. It is not affiliated with, endorsed by, or connected to COMSATS University Islamabad.
+
 ## What it does
 
 - Generates an independent rating for each question, always within your chosen minimum and maximum.
