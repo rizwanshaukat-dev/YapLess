@@ -1,6 +1,8 @@
 // Talks to the page: injects YapLess's bundled content scripts on demand (activeTab + scripting)
 // and calls scan() / fill() in the extension's isolated world. Only the top frame is used.
 
+import { ext } from '../lib/browser-api.js';
+
 const CONTENT_FILES = [
   'content/dom-utils.js',
   'content/safety.js',
@@ -21,13 +23,13 @@ function friendlyError(err) {
 }
 
 async function run(tabId, func, args) {
-  await chrome.scripting.executeScript({ target: { tabId }, files: CONTENT_FILES });
-  const [res] = await chrome.scripting.executeScript({ target: { tabId }, func, args });
+  await ext.scripting.executeScript({ target: { tabId }, files: CONTENT_FILES });
+  const [res] = await ext.scripting.executeScript({ target: { tabId }, func, args });
   return res ? res.result : undefined;
 }
 
 export async function activeTabId() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const [tab] = await ext.tabs.query({ active: true, currentWindow: true });
   return tab ? tab.id : null;
 }
 
