@@ -15,6 +15,7 @@ All notable changes to YapLess are recorded here. The format follows [Keep a Cha
 - Verified filling: every change is checked against the page after it's made. Disabled, already-answered, different-scale and sensitive fields are skipped and reported.
 - Safety guards: never submits or navigates, refuses controls inside buttons or navigating links, refuses auto-postback ratings, and stops if the page starts submitting or unloading.
 - Settings kept in session storage, cleared when the browser closes.
+- A small "made by a fellow survivor" tagline at the bottom of the popup.
 - First-run guided tour of the popup, with Back, Next and Skip, keyboard support, resume, and a ? button to replay it.
 - `npm run package` builds a Chromium zip (Chrome, Edge, Opera) and a Firefox zip.
 - Unit tests, plus simulated browser tests against a fictional mock portal.
