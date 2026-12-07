@@ -1,6 +1,9 @@
 // Popup controller: settings UI, validation, and (later) scan/populate.
 import { loadSettings, saveSettings, resetSettings } from '../lib/settings.js';
 import { resolveRange, validateRange, DEFAULT_SCALE } from '../lib/rating-generator.js';
+import { buildPlan, summarize } from '../lib/plan.js';
+import { cryptoRng } from '../lib/rng.js';
+import { activeTabId, scanTab, fillTab } from './orchestrator.js';
 
 const $ = (id) => document.getElementById(id);
 const area = chrome.storage.session;
@@ -13,13 +16,18 @@ const ui = {
   feedbackMode: $('feedbackMode'),
   customWrap: $('custom-wrap'), customText: $('customText'),
   populate: $('populate'), reset: $('reset'),
-  pageStatus: $('page-status'), result: $('result')
+  pageStatus: $('page-status'), result: $('result'),
+  boxesWrap: $('boxes-wrap'), boxes: $('boxes')
 };
 
 const state = {
   settings: null,
   scale: { ...DEFAULT_SCALE },
-  pageReady: false // set once a supported form is detected
+  pageReady: false, // set once a supported form is detected
+  tabId: null,
+  report: null,
+  selected: new Set(), // textarea ids the student ticked (not stored)
+  busy: false
 };
 
 function renderSettings() {
@@ -52,7 +60,7 @@ function validate() {
   const invalid = !check.ok;
   ui.min.setAttribute('aria-invalid', String(invalid));
   ui.max.setAttribute('aria-invalid', String(invalid));
-  ui.populate.disabled = !!error || !state.pageReady;
+  ui.populate.disabled = !!error || !state.pageReady || state.busy;
   return !error;
 }
 
@@ -88,6 +96,101 @@ function bind() {
   ui.feedbackMode.addEventListener('change', () => update({ feedbackMode: ui.feedbackMode.value }));
   ui.customText.addEventListener('input', () => update({ customText: ui.customText.value }));
   ui.reset.addEventListener('click', onReset);
+  ui.populate.addEventListener('click', onPopulate);
+}
+
+const AUDIENCE_LABEL = { faculty: 'Teacher feedback form', subject: 'Course feedback form', general: 'Feedback form' };
+
+function setPageStatus(kind, text) {
+  ui.pageStatus.className = 'page-status ' + kind;
+  ui.pageStatus.textContent = text;
+}
+
+function renderReport(report) {
+  state.report = report;
+  state.pageReady = !!report.supported;
+  if (!report.supported) {
+    setPageStatus('bad', `This page isn’t a supported feedback form (${report.reasons[0] || 'nothing recognisable'}). Nothing was changed.`);
+    ui.boxesWrap.hidden = true;
+    validate();
+    return;
+  }
+  state.scale = { ...report.scale };
+  const n = report.groups.length;
+  const offered = report.textareas.filter((t) => t.offered).length;
+  setPageStatus('ok', `✔ ${AUDIENCE_LABEL[report.audience]} · ${n} rating question${n === 1 ? '' : 's'} ` +
+    `(scale ${report.scale.min}–${report.scale.max}) · ${offered} text box${offered === 1 ? '' : 'es'}`);
+  renderBoxes(report.textareas);
+  renderSettings();
+}
+
+function renderBoxes(textareas) {
+  ui.boxes.replaceChildren();
+  state.selected = new Set(textareas.filter((t) => t.preselect).map((t) => t.id));
+  ui.boxesWrap.hidden = textareas.length === 0;
+  for (const t of textareas) {
+    const li = document.createElement('li');
+    if (!t.offered) {
+      li.className = 'skipped';
+      li.textContent = `${t.label} (skipped: ${t.notes.join(', ')})`;
+    } else {
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = state.selected.has(t.id);
+      box.addEventListener('change', () => {
+        if (box.checked) state.selected.add(t.id); else state.selected.delete(t.id);
+      });
+      const span = document.createElement('span');
+      span.textContent = t.label;
+      if (t.notes.length) {
+        const note = document.createElement('span');
+        note.className = 'note';
+        note.textContent = `⚠ ${t.notes.join(', ')}. Not ticked by default.`;
+        span.appendChild(note);
+      }
+      label.append(box, span);
+      li.appendChild(label);
+    }
+    ui.boxes.appendChild(li);
+  }
+}
+
+async function scan() {
+  setPageStatus('', 'Checking this page…');
+  const res = await scanTab(state.tabId, { wait: 5000 });
+  if (res.error) {
+    state.pageReady = false;
+    setPageStatus('bad', res.error);
+    validate();
+    return;
+  }
+  renderReport(res.report);
+}
+
+async function onPopulate() {
+  if (!validate() || !state.report) return;
+  state.busy = true;
+  validate();
+  setResult('info', 'Filling…');
+  try {
+    // Re-scan first so the plan matches the page as it is now.
+    const fresh = await scanTab(state.tabId, { wait: 0 });
+    if (fresh.error || !fresh.report.supported) {
+      setResult('bad', fresh.error || 'The form isn’t on the page any more. Nothing was changed.');
+      return;
+    }
+    const keep = new Set([...state.selected].filter((id) => fresh.report.textareas.some((t) => t.id === id)));
+    const built = buildPlan(fresh.report, state.settings, keep, cryptoRng());
+    if (!built.ok) { setResult('bad', built.error); return; }
+    const res = await fillTab(state.tabId, built.plan);
+    if (res.error) { setResult('bad', res.error); return; }
+    const s = summarize(res.result, built.skipped);
+    setResult(s.kind, s.message, s.details);
+  } finally {
+    state.busy = false;
+    validate();
+  }
 }
 
 let resetArmed = false;
@@ -126,7 +229,11 @@ async function init() {
   state.settings = await loadSettings(area);
   bind();
   renderSettings();
-  ui.pageStatus.textContent = 'Page detection isn’t available in this build yet.';
+  // ?tab=<id> lets the automated tests open this page in a tab and target another tab.
+  const forced = Number(new URLSearchParams(location.search).get('tab'));
+  state.tabId = Number.isInteger(forced) && forced > 0 ? forced : await activeTabId();
+  if (state.tabId == null) { setPageStatus('bad', 'No active tab found.'); return; }
+  await scan();
 }
 
 init();
