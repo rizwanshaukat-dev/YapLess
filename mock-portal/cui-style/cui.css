@@ -1,0 +1,55 @@
+/* Layout modelled on the user's university portal screenshot (tile menu, teal section bars,
+   navy table headers, blue info row, green buttons). Fictional branding only. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Roboto", "Segoe UI", Arial, sans-serif; color: #222;
+  background: #232a5c linear-gradient(135deg, #1f2552 0%, #2b336b 50%, #1f2552 100%) fixed; }
+.header { display: flex; align-items: flex-start; gap: 60px; padding: 0 110px 28px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 14px; padding-top: 12px; color: #fff; }
+.brand .seal { width: 86px; height: 86px; border-radius: 50%; background: #fff; border: 6px solid #2c3790;
+  display: grid; place-items: center; font-weight: 700; color: #2c3790; font-size: 20px; }
+.brand .name { font-family: Georgia, serif; font-weight: 700; font-size: 24px; letter-spacing: 1px; line-height: 1.1; }
+.brand .name small { display: block; font-size: 17px; letter-spacing: 7px; }
+.tiles { display: grid; grid-template-columns: repeat(7, 87px); gap: 12px 13px; }
+.tile { background: #fff; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 6px; text-decoration: none; color: #222; font-size: 12.5px; text-align: center; line-height: 1.25; }
+.tile .ico { width: 44px; height: 44px; border-radius: 50%; margin-bottom: 6px; display: grid; place-items: center; font-size: 22px; }
+.tile.active { background: #17a99a; color: #fff; }
+.tile:nth-child(1) .ico { background: #f39c5a; } .tile:nth-child(2) .ico { background: #e8eef5; }
+.tile:nth-child(3) .ico, .tile:nth-child(4) .ico { background: #f6c46a; } .tile:nth-child(5) .ico { background: #9fd8cf; }
+.tile:nth-child(6) .ico, .tile:nth-child(8) .ico { background: #d6c5ea; } .tile:nth-child(7) .ico, .tile:nth-child(9) .ico { background: #b9e4c9; }
+.tile:nth-child(10) .ico { background: #cfe8f7; } .tile:nth-child(11) .ico { background: #ffd23f; }
+.panel { background: #fff; margin: 0 100px 40px; padding: 12px 0 0; border-radius: 4px; }
+.bar { background: #17a99a; color: #fff; text-align: center; font-size: 19px; font-weight: 600; padding: 12px; margin: 0 13px 14px; }
+table.grid { width: 100%; border-collapse: collapse; }
+table.grid th { background: #222454; color: #fff; font-size: 17px; padding: 10px; border-right: 1px solid #44467a; }
+table.grid td { padding: 14px 10px; text-align: center; border-bottom: 1px solid #e3e3e3; border-right: 1px solid #e3e3e3; font-weight: 500; }
+table.grid tr:nth-child(even) td { background: #f7f7f7; }
+table.grid tr.info td { background: #6c95e6; color: #fff; text-align: left; font-weight: 600; padding: 9px 12px; }
+table.grid td.q { text-align: left; }
+.btn-green { display: inline-block; background: #5cb85c; color: #fff; border: 1px solid #4cae4c; border-radius: 4px;
+  padding: 7px 16px; font-size: 16px; text-decoration: none; cursor: pointer; font-family: inherit; }
+.btn-blue { background: #337ab7; border-color: #2e6da4; }
+.btn-grey { background: #fff; color: #333; border-color: #ccc; }
+.empty { text-align: center; padding: 12px; }
+.comments { padding: 6px 13px 0; }
+.comments label { display: block; font-weight: 600; margin-bottom: 6px; }
+.comments textarea { width: 100%; min-height: 110px; padding: 8px; font: inherit; border: 1px solid #ccc; border-radius: 4px; }
+.actions { display: flex; justify-content: center; gap: 10px; padding: 18px; }
+.note { color: #6b7280; font-size: 12px; text-align: center; padding-bottom: 10px; }
+
+/* ASP.NET AJAX Toolkit Rating-style stars: empty spans whose look comes only from CSS. */
+.ratingStar { display: inline-block; white-space: nowrap; }
+.ratingStar a { text-decoration: none; outline-offset: 3px; }
+.ratingItem { display: inline-block; float: left; width: 24px; height: 24px; cursor: pointer; }
+.ratingItem::before { content: "\2605"; font-size: 24px; line-height: 24px; }
+.emptyRatingStar::before { color: #cfcfcf; }
+.filledRatingStar::before { color: #f0ad4e; }
+.savedRatingStar::before { color: #ec971f; }
+
+/* Hidden-radio CSS stars (alternative variant). */
+.starset { display: inline-flex; flex-direction: row-reverse; }
+.starset input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.starset label { font-size: 26px; color: #cfcfcf; cursor: pointer; padding: 0 1px; }
+.starset label::before { content: "\2605"; }
+.starset input:checked ~ label, .starset label:hover, .starset label:hover ~ label { color: #f0ad4e; }
+.starset input:focus-visible + label { outline: 2px solid #337ab7; }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock Portal - YapLess test ground</title>
+<link rel="stylesheet" href="shared/portal.css">
+<style>
+  li { margin-bottom: 10px; }
+  code { background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="topbar"><span class="uni">Northfield University · Mock Portal</span><span>YapLess test ground</span></div>
+<main>
+  <h1>Mock feedback pages</h1>
+  <p>A fictional portal for developing and testing YapLess before the real feedback forms open.
+     Each page is built differently on purpose. The dark panel in the corner shows what the portal
+     "would receive", flags any change to fields YapLess must not touch, and turns <b>red</b> if anything
+     tries to submit or click Submit/Next.</p>
+  <h2>Primary target: modelled on our real portal</h2>
+  <p>Same layout as the real student portal (tile menu, teal bars, navy table header). <b>The markup is a guess</b> until real HTML is saved.</p>
+  <ul>
+    <li><a href="cui-style/survey.html">Survey list</a>. Rows with green <b>Feedback</b> buttons. YapLess must call this unsupported and never click them.</li>
+    <li><a href="cui-style/evaluation.html?type=teacher&id=1">Teacher evaluation: AJAX Toolkit stars</a> (10 questions, empty-span stars, hidden ClientState).</li>
+    <li><a href="cui-style/evaluation.html?type=course&id=2">Course evaluation: AJAX Toolkit stars</a> (8 questions).</li>
+    <li><a href="cui-style/evaluation.html?type=teacher&id=4&stars=radio">Teacher evaluation: hidden-radio stars</a> (inputs in 5→1 order).</li>
+  </ul>
+  <h2>Robustness variants</h2>
+  <ol>
+    <li><a href="faculty-radio.html">Faculty: classic radio table</a>. Native radios, 8 questions, 2 textareas.</li>
+    <li><a href="subject-stars.html">Subject: custom star widget</a>. Clickable SVG stars, ARIA radios, counter that needs <code>input</code> events.</li>
+    <li><a href="faculty-spa.html">Faculty: single-page app</a>. Loads late, re-renders, controlled textareas, sensitive complaint box.</li>
+    <li><a href="subject-edge.html">Subject: edge cases</a>. Disabled, prefilled, N/A, dropdown, 1–10 scale, readonly and unrelated textareas.</li>
+    <li><a href="unsupported.html">Not a feedback page</a>. A poll and a support form; YapLess should refuse.</li>
+  </ol>
+  <p class="hint">Simulated pages only. Passing here does not prove the real portal works.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard - Student Portal</title>
+<link rel="stylesheet" href="shared/portal.css">
+</head>
+<body>
+<!--
+  VARIANT E: NOT a feedback page.
+  Has radios (a poll) and a textarea (support ticket) so naive detection would wrongly "find" a form.
+  Expected YapLess result: "This page isn't a supported feedback form", and nothing changed.
+-->
+<div class="topbar"><span class="uni">Northfield University · Student Portal</span><span>22F-1043</span></div>
+<div class="crumbs">Home › Dashboard</div>
+<main>
+  <h1>Dashboard</h1>
+  <p>Fee status: <b>Paid</b> · CGPA: 3.21 · Evaluations pending: 4</p>
+
+  <form id="pollForm">
+    <h3>Quick poll: Which day should the sports gala be held?</h3>
+    <label><input type="radio" name="poll" value="fri"> Friday</label>
+    <label><input type="radio" name="poll" value="sat"> Saturday</label>
+    <label><input type="radio" name="poll" value="sun"> Sunday</label>
+    <div class="btn-row"><button type="submit" class="btn" id="btnVote">Vote</button></div>
+  </form>
+
+  <form id="ticketForm">
+    <h3>Contact student support</h3>
+    <textarea id="ticketBody" name="ticket" placeholder="How can we help?"></textarea>
+    <div class="btn-row"><button type="submit" class="btn primary" id="btnTicket">Send</button></div>
+  </form>
+</main>
+<div class="footer">© Northfield University (fictional test portal for YapLess)</div>
+<script src="shared/portal.js"></script>
+<script>
+  MockPortal.init({
+    guardedButtons: ['#btnVote', '#btnTicket'],
+    unrelated: ['input[name="poll"][value="fri"]', 'input[name="poll"][value="sat"]', 'input[name="poll"][value="sun"]', '#ticketBody'],
+    getState() { return { note: 'Nothing on this page should ever change.' }; }
+  });
+</script>
+</body>
+</html>

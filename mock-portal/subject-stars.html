@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Course Feedback - Student Portal</title>
+<link rel="stylesheet" href="shared/portal.css">
+<style>
+  .q-card { border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .q-card .q-text { flex: 1; }
+  .rating { display: inline-flex; gap: 2px; }
+  .star { cursor: pointer; width: 26px; height: 26px; display: inline-block; outline-offset: 2px; }
+  .star svg { width: 100%; height: 100%; fill: #d1d5db; transition: fill .1s; }
+  .star.on svg { fill: #f59e0b; }
+  .counter { font-size: 12px; color: #6b7280; text-align: right; }
+  .counter.bad { color: #b91c1c; }
+  .fb-label { font-weight: 600; margin: 16px 0 4px; display: block; }
+</style>
+</head>
+<body>
+<!--
+  VARIANT B: custom star widget (no radio inputs).
+  - Each rating is a div[role=radiogroup] containing 5 span[role=radio] stars with inline SVG.
+  - Clicking a star (or pressing Enter/Space on it) updates a hidden <input> and the visuals.
+  - Writing the hidden input directly does NOT update the widget; the page reads its own JS state.
+  - Single textarea whose character counter updates only on the 'input' event.
+  Tests: clicking custom controls, verifying via aria-checked, firing proper input events.
+-->
+<div class="topbar"><span class="uni">Northfield University · Student Portal</span><span>Logged in as: 22F-1043</span></div>
+<div class="crumbs">Home › Evaluations › Course Feedback (2 of 6)</div>
+
+<main>
+  <h1>Course Feedback</h1>
+  <div class="meta">Course: <b>MT-205 Linear Algebra</b> · Fall 2026</div>
+
+  <form id="courseFeedbackForm" action="/api/course-feedback" method="post">
+    <div id="questions"></div>
+
+    <label class="fb-label" for="fb_text">Your feedback about this course</label>
+    <textarea id="fb_text" name="feedback" maxlength="500" placeholder="Minimum 20 characters"></textarea>
+    <div class="counter" id="fb_counter">0 / 500 (min 20)</div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn primary" id="submitBtn">Submit Feedback</button>
+    </div>
+  </form>
+</main>
+<div class="footer">© Northfield University (fictional test portal for YapLess)</div>
+
+<script src="shared/portal.js"></script>
+<script>
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>';
+  const questions = [
+    'Course objectives were clearly communicated.',
+    'Course content was well organised.',
+    'Learning materials were helpful.',
+    'Workload was appropriate for the credit hours.',
+    'The course improved my understanding of the subject.',
+    'I would recommend this course to other students.'
+  ];
+  const state = { ratings: Array(questions.length).fill(0), typedLength: 0 };
+
+  const container = document.getElementById('questions');
+  questions.forEach((text, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `<div class="q-text" id="qtext-${qi}">${qi + 1}. ${text}</div>
+      <div class="rating" role="radiogroup" aria-labelledby="qtext-${qi}" data-q="${qi}">
+        ${[1,2,3,4,5].map(v => `<span class="star" role="radio" tabindex="${v===1?0:-1}" aria-checked="false" aria-label="${v} star${v>1?'s':''}" data-v="${v}">${STAR}</span>`).join('')}
+      </div>
+      <input type="hidden" name="q_${qi}" value="">`;
+    container.appendChild(card);
+
+    const group = card.querySelector('.rating');
+    const hidden = card.querySelector('input[type=hidden]');
+    const setRating = (v) => {
+      state.ratings[qi] = v;
+      hidden.value = String(v);
+      group.querySelectorAll('.star').forEach(s => {
+        const sv = Number(s.dataset.v);
+        s.classList.toggle('on', sv <= v);
+        s.setAttribute('aria-checked', String(sv === v));
+      });
+      MockPortal.render();
+    };
+    group.addEventListener('click', (e) => {
+      const star = e.target.closest('.star');
+      if (star) setRating(Number(star.dataset.v));
+    });
+    group.addEventListener('keydown', (e) => {
+      const star = e.target.closest('.star');
+      if (star && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setRating(Number(star.dataset.v)); }
+    });
+  });
+
+  const ta = document.getElementById('fb_text');
+  const counter = document.getElementById('fb_counter');
+  ta.addEventListener('input', () => {
+    state.typedLength = ta.value.length;
+    counter.textContent = `${ta.value.length} / 500 (min 20)`;
+    counter.classList.toggle('bad', ta.value.length > 0 && ta.value.length < 20);
+  });
+
+  MockPortal.init({
+    guardedButtons: ['#submitBtn'],
+    unrelated: [],
+    getState() {
+      return {
+        ratings: state.ratings.map(r => r || null),
+        answered: state.ratings.filter(Boolean).length + '/' + questions.length,
+        feedback: ta.value,
+        counterSawInputEvent: state.typedLength === ta.value.length
+          ? 'yes' : `NO: counter thinks ${state.typedLength} chars, field has ${ta.value.length}`
+      };
+    }
+  });
+</script>
+</body>
+</html>

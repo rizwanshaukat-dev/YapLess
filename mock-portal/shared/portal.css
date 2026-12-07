@@ -1,0 +1,15 @@
+/* Deliberately plain "university portal" look. Not YapLess styling. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 "Segoe UI", Arial, sans-serif; background: #eef1f5; color: #1f2937; }
+.topbar { background: #0b3d6e; color: #fff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+.topbar .uni { font-weight: 600; font-size: 16px; }
+.topbar input { padding: 4px 8px; border-radius: 3px; border: 0; }
+.crumbs { padding: 8px 20px; font-size: 12px; color: #4b5563; background: #dde3ea; }
+main { max-width: 920px; margin: 20px auto; background: #fff; padding: 20px 24px; border: 1px solid #cfd6df; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.meta { color: #4b5563; margin-bottom: 16px; }
+.btn-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
+.btn { padding: 7px 18px; border: 1px solid #0b3d6e; background: #fff; color: #0b3d6e; cursor: pointer; border-radius: 3px; font: inherit; }
+.btn.primary { background: #0b3d6e; color: #fff; }
+textarea { width: 100%; min-height: 80px; font: inherit; padding: 6px; }
+.footer { text-align: center; font-size: 11px; color: #6b7280; margin: 20px 0; }

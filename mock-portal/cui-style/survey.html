@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Survey :: Student Portal</title>
+<link rel="stylesheet" href="cui.css">
+</head>
+<body>
+<!--
+  CUI-STYLE LIST PAGE (modelled on the user's screenshot of their real portal; structure GUESSED).
+  - Same template as the real "Bus Route Registration" page: teal bars, navy header row,
+    a blue info row per group, and a green button per row.
+  - Each row's green "Feedback" button opens evaluation.html. One teacher is already submitted.
+  - YapLess must NEVER click these buttons. Moving between pages is the student's job.
+  - A real click navigates normally; a script click is blocked and flagged red.
+  - Expected YapLess result on THIS page: "not a feedback form", and nothing changed.
+-->
+<div class="header" id="header"></div>
+
+<div class="panel">
+  <div class="bar">Already Submitted Evaluations</div>
+  <table class="grid">
+    <thead><tr><th style="width:120px">S. No.</th><th>Teacher / Course</th><th style="width:200px"></th></tr></thead>
+    <tbody id="doneBody"></tbody>
+  </table>
+
+  <div class="bar" style="margin-top:14px">Evaluations available for submission.</div>
+  <table class="grid" id="pendingTable">
+    <thead><tr><th style="width:120px">S. No.</th><th>Evaluation Details / Teacher Name</th><th style="width:200px"></th></tr></thead>
+    <tbody id="pendingBody"></tbody>
+  </table>
+  <div class="note">Fictional test portal for YapLess. Layout modelled on a real portal; markup is a guess.</div>
+</div>
+
+<script src="../shared/portal.js"></script>
+<script src="data.js"></script>
+<script src="shell.js"></script>
+<script>
+  const D = window.CUI_DATA;
+  const pending = document.getElementById('pendingBody');
+  const done = document.getElementById('doneBody');
+
+  const group = (title) => `<tr class="info"><td colspan="3">${title}</td></tr>`;
+  const row = (n, text, href) => `<tr><td>${n}</td><td>${text}</td><td>` +
+    (href ? `<a class="btn-green" href="${href}">Feedback</a>` : '<span>Submitted</span>') + '</td></tr>';
+
+  const tPending = D.teachers.filter(t => !t.done);
+  pending.innerHTML =
+    group(`Teacher Evaluation, Semester ${D.semester}, Total: ${D.teachers.length} and Submitted: ${D.teachers.length - tPending.length} and Remaining: ${tPending.length}`) +
+    tPending.map((t, i) => row(i + 1, `${t.teacher} (${t.course})`, `evaluation.html?type=teacher&id=${t.id}`)).join('') +
+    group(`Course Evaluation, Semester ${D.semester}, Total: ${D.teachers.length} and Submitted: 0 and Remaining: ${D.teachers.length}`) +
+    D.teachers.map((t, i) => row(i + 1, t.course, `evaluation.html?type=course&id=${t.id}`)).join('');
+
+  const tDone = D.teachers.filter(t => t.done);
+  done.innerHTML = tDone.length
+    ? tDone.map((t, i) => row(i + 1, `${t.teacher} (${t.course})`, null)).join('')
+    : '<tr><td colspan="3" class="empty">No evaluation submitted yet.</td></tr>';
+
+  MockPortal.init({
+    navLinks: ['a.btn-green', 'a.tile'],
+    guardedButtons: [],
+    unrelated: [],
+    getState() {
+      return { page: 'survey list', note: 'Not a feedback form. YapLess should report "unsupported" and change nothing.' };
+    }
+  });
+</script>
+</body>
+</html>

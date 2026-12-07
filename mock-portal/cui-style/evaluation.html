@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evaluation :: Student Portal</title>
+<link rel="stylesheet" href="cui.css">
+</head>
+<body>
+<!--
+  CUI-STYLE EVALUATION PAGE (layout from the user's description; markup is a GUESS until real HTML arrives).
+  URL params:
+    type=teacher|course   teacher form has 10 questions, course form has 8
+    id=1..6               which teacher/course
+    stars=ajax (default)  ASP.NET AJAX Toolkit "Rating" style: each star is an EMPTY <span>&nbsp;</span>
+                          inside <a href="javascript:void(0)">. No inputs, labels or ARIA. The value lives in
+                          a hidden "..._RatingExtender_ClientState" input that only the control's own click
+                          handler updates. Writing the hidden input directly is NOT how a user changes it.
+    stars=radio           Hidden radio inputs + CSS stars in row-reverse order, so the FIRST radio in the
+                          DOM is value 5. Don't assume DOM order = 1..5; read each input's value.
+  Like ASP.NET WebForms, ONE <form> wraps the whole page (header tiles included).
+  Must not touch: __VIEWSTATE, __EVENTVALIDATION, Submit, Back, the tiles.
+-->
+<form method="post" action="./evaluation.aspx" id="aspnetForm">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwULLTEyNjk4NzY1NDMPZBYCZg9kFgICAw9kFgQ=">
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="/wEdAAOy7Hq1Zx0FvE3w9m2kPq4t">
+
+<div class="header" id="header"></div>
+
+<div class="panel">
+  <div class="bar" id="title">Evaluation</div>
+  <table class="grid" id="ctl00_DataContent_gvQuestions">
+    <thead><tr><th style="width:120px">S. No.</th><th>Question</th><th style="width:240px">Rating</th></tr></thead>
+    <tbody id="qBody"></tbody>
+  </table>
+
+  <div class="comments">
+    <label for="ctl00_DataContent_txtComments">Additional Comments</label>
+    <textarea name="ctl00$DataContent$txtComments" id="ctl00_DataContent_txtComments" rows="5" cols="20"></textarea>
+  </div>
+
+  <div class="actions">
+    <a class="btn-green btn-grey" href="survey.html" id="ctl00_DataContent_lnkBack">Back</a>
+    <input type="submit" name="ctl00$DataContent$btnSubmit" value="Submit" id="ctl00_DataContent_btnSubmit" class="btn-green btn-blue">
+  </div>
+  <div class="note">Fictional test portal for YapLess. Layout modelled on a real portal; markup is a guess.</div>
+</div>
+</form>
+
+<script src="../shared/portal.js"></script>
+<script src="data.js"></script>
+<script src="shell.js"></script>
+<script>
+  const D = window.CUI_DATA;
+  const params = new URLSearchParams(location.search);
+  const type = params.get('type') === 'course' ? 'course' : 'teacher';
+  const starMode = params.get('stars') === 'radio' ? 'radio' : 'ajax';
+  const entry = D.teachers.find(t => String(t.id) === params.get('id')) || D.teachers[0];
+  const questions = type === 'teacher' ? D.teacherQuestions : D.courseQuestions;
+
+  document.getElementById('title').textContent =
+    type === 'teacher' ? 'Teacher Evaluation' : 'Course Evaluation';
+
+  const body = document.getElementById('qBody');
+  const info = type === 'teacher'
+    ? `Teacher: ${entry.teacher}, Course: ${entry.course}, Semester: ${D.semester}`
+    : `Course: ${entry.course}, Semester: ${D.semester}`;
+  let html = `<tr class="info"><td colspan="3">${info}</td></tr>`;
+
+  const ctl = (i) => 'ctl' + String(i + 2).padStart(2, '0'); // GridView rows start at ctl02
+  questions.forEach((q, i) => {
+    const id = `ctl00_DataContent_gvQuestions_${ctl(i)}_Rating1`;
+    const name = `ctl00$DataContent$gvQuestions$${ctl(i)}$Rating1`;
+    let rating;
+    if (starMode === 'ajax') {
+      rating = `<div id="${id}" class="ratingStar">
+          <input type="hidden" name="${name}_RatingExtender_ClientState" id="${id}_RatingExtender_ClientState" value="0">
+          <a href="javascript:void(0)" id="${id}_A" title="0" style="text-decoration:none">` +
+        [1, 2, 3, 4, 5].map(v => `<span id="${id}_Star_${v}" class="ratingItem emptyRatingStar" style="float:left;">&nbsp;</span>`).join('') +
+        `</a></div>`;
+    } else {
+      const rname = `ctl00$DataContent$gvQuestions$${ctl(i)}$rblRating`;
+      rating = `<span class="starset" id="ctl00_DataContent_gvQuestions_${ctl(i)}_rblRating">` +
+        [5, 4, 3, 2, 1].map(v =>
+          `<input id="${id}_r${v}" type="radio" name="${rname}" value="${v}"><label for="${id}_r${v}" title="${v}"></label>`).join('') +
+        `</span>`;
+    }
+    html += `<tr><td>${i + 1}</td><td class="q">${q}</td><td>${rating}</td></tr>`;
+  });
+  body.innerHTML = html;
+
+  // --- AJAX Toolkit Rating behaviour (simplified re-implementation) ---
+  if (starMode === 'ajax') {
+    document.querySelectorAll('.ratingStar').forEach(ctrl => {
+      const state = ctrl.querySelector('input[type=hidden]');
+      const anchor = ctrl.querySelector('a');
+      const stars = [...anchor.querySelectorAll('.ratingItem')];
+      let current = 0;
+      const paint = (n, saved) => stars.forEach((s, k) => {
+        s.className = 'ratingItem ' + (k < n ? (saved ? 'savedRatingStar' : 'filledRatingStar') : 'emptyRatingStar');
+      });
+      const set = (n) => {
+        current = Math.max(0, Math.min(5, n));
+        state.value = String(current);
+        anchor.title = String(current);
+        paint(current, true);
+        MockPortal.render();
+      };
+      stars.forEach((s, k) => {
+        s.addEventListener('mouseover', () => paint(k + 1, false));
+        s.addEventListener('click', (e) => { e.preventDefault(); set(k + 1); });
+      });
+      anchor.addEventListener('mouseout', () => paint(current, true));
+      anchor.addEventListener('click', (e) => e.preventDefault());
+      anchor.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(current + 1); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); set(current - 1); }
+      });
+      // The control's own truth, used by getState below (mirrors what the server would read).
+      ctrl._getRating = () => current;
+    });
+  }
+
+  const readRatings = () => {
+    if (starMode === 'ajax') {
+      return [...document.querySelectorAll('.ratingStar')].map(c => {
+        const truth = c._getRating();
+        const hidden = Number(c.querySelector('input[type=hidden]').value);
+        return hidden === truth ? (truth || null) : `MISMATCH: hidden=${hidden}, control=${truth}`;
+      });
+    }
+    return questions.map((_, i) => {
+      const c = document.querySelector(`input[name="ctl00$DataContent$gvQuestions$${ctl(i)}$rblRating"]:checked`);
+      return c ? Number(c.value) : null;
+    });
+  };
+
+  MockPortal.init({
+    guardedButtons: ['#ctl00_DataContent_btnSubmit'],
+    navLinks: ['#ctl00_DataContent_lnkBack', 'a.tile'],
+    unrelated: ['#__VIEWSTATE', '#__EVENTVALIDATION'],
+    getState() {
+      const ratings = readRatings();
+      return {
+        form: `${type} evaluation (${starMode} stars)`,
+        ratings,
+        answered: ratings.filter(r => typeof r === 'number').length + '/' + questions.length,
+        comments: document.getElementById('ctl00_DataContent_txtComments').value
+      };
+    }
+  });
+</script>
+</body>
+</html>

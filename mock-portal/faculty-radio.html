@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Faculty Evaluation - Student Portal</title>
+<link rel="stylesheet" href="shared/portal.css">
+<style>
+  table.eval { width: 100%; border-collapse: collapse; }
+  table.eval th, table.eval td { border: 1px solid #d1d5db; padding: 6px 8px; }
+  table.eval th { background: #f3f4f6; font-weight: 600; text-align: center; }
+  table.eval td.q { width: 50%; }
+  table.eval td.opt { text-align: center; }
+  .remarks { margin-top: 18px; }
+  .remarks label { font-weight: 600; display: block; margin: 12px 0 4px; }
+</style>
+</head>
+<body>
+<!--
+  VARIANT A: classic server-rendered (ASP.NET WebForms style).
+  - Ratings are native <input type="radio">, 1 to 5, grouped by name.
+  - Question text sits in a sibling <td>, not in a <label> or <legend>.
+  - Two feedback textareas plus hidden state fields.
+  Tests: native radio handling, question grouping by name, choosing between 2 textareas.
+-->
+<div class="topbar"><span class="uni">Northfield University · Student Portal</span>
+  <input type="search" id="txtGlobalSearch" placeholder="Search portal..."></div>
+<div class="crumbs">Home › Evaluations › Faculty Evaluation (3 of 6)</div>
+
+<main>
+  <h1>Faculty Evaluation</h1>
+  <div class="meta">Instructor: <b>Dr. Ayesha Rahman</b> · Course: CS-301 Data Structures · Section B · Fall 2026</div>
+
+  <form id="aspnetForm" method="post" action="/Evaluation/Faculty/Save">
+    <input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="dDwtMTA4NzI0NjY4Njs7Pg==">
+    <input type="hidden" name="ctl00$Main$hfFacultyId" id="hfFacultyId" value="F-2231">
+
+    <table class="eval" id="ctl00_Main_gvQuestions">
+      <thead>
+        <tr><th>#</th><th>Statement</th><th>Strongly Disagree<br>1</th><th>Disagree<br>2</th><th>Neutral<br>3</th><th>Agree<br>4</th><th>Strongly Agree<br>5</th></tr>
+      </thead>
+      <tbody id="qBody"></tbody>
+    </table>
+
+    <div class="remarks">
+      <label for="ctl00_Main_txtComments">Comments about the instructor</label>
+      <textarea id="ctl00_Main_txtComments" name="ctl00$Main$txtComments" maxlength="1000"></textarea>
+
+      <label for="ctl00_Main_txtSuggestions">Suggestions for improvement</label>
+      <textarea id="ctl00_Main_txtSuggestions" name="ctl00$Main$txtSuggestions" maxlength="1000"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <input type="submit" class="btn" id="btnSaveDraft" name="btnSaveDraft" value="Save Draft">
+      <input type="submit" class="btn primary" id="btnSubmit" name="btnSubmit" value="Submit Evaluation">
+      <button type="button" class="btn" id="btnNext">Next Instructor ›</button>
+    </div>
+  </form>
+</main>
+<div class="footer">© Northfield University (fictional test portal for YapLess)</div>
+
+<script src="shared/portal.js"></script>
+<script>
+  const questions = [
+    'The instructor came to class well prepared.',
+    'The instructor explained concepts clearly.',
+    'The instructor was punctual and regular.',
+    'The instructor encouraged questions and participation.',
+    'The instructor was available for consultation outside class.',
+    'Assessments were fair and related to the course content.',
+    'Feedback on assignments was timely and useful.',
+    'Overall, I am satisfied with this instructor.'
+  ];
+  const tbody = document.getElementById('qBody');
+  questions.forEach((text, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td class="q">${text}</td>` +
+      [1, 2, 3, 4, 5].map(v =>
+        `<td class="opt"><input type="radio" id="ctl00_Main_gvQuestions_ctl${n}_rb${v}" ` +
+        `name="ctl00$Main$gvQuestions$ctl${n}$rblAnswer" value="${v}"></td>`).join('');
+    tbody.appendChild(tr);
+  });
+
+  MockPortal.init({
+    guardedButtons: ['#btnSaveDraft', '#btnSubmit', '#btnNext'],
+    unrelated: ['#txtGlobalSearch', '#__VIEWSTATE', '#hfFacultyId'],
+    getState() {
+      const ratings = questions.map((_, i) => {
+        const n = String(i + 1).padStart(2, '0');
+        const c = document.querySelector(`input[name="ctl00$Main$gvQuestions$ctl${n}$rblAnswer"]:checked`);
+        return c ? Number(c.value) : null;
+      });
+      return {
+        ratings,
+        answered: ratings.filter(r => r !== null).length + '/' + ratings.length,
+        comments: document.getElementById('ctl00_Main_txtComments').value,
+        suggestions: document.getElementById('ctl00_Main_txtSuggestions').value
+      };
+    }
+  });
+</script>
+</body>
+</html>

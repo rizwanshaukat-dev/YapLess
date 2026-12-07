@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Subject Survey - Student Portal</title>
+<link rel="stylesheet" href="shared/portal.css">
+<style>
+  .row { border: 1px solid #e5e7eb; padding: 10px 12px; margin-bottom: 8px; border-radius: 4px; }
+  .row.locked { background: #f9fafb; color: #9ca3af; }
+  .row legend { font-weight: 600; padding: 0 4px; }
+  .opts label { margin-right: 10px; white-space: nowrap; }
+  .na { font-size: 12px; margin-left: 12px; color: #6b7280; }
+  .hint { font-size: 12px; color: #6b7280; }
+  .section-title { margin: 20px 0 6px; font-weight: 600; }
+</style>
+</head>
+<body>
+<!--
+  VARIANT D: edge cases.
+  Q1  normal radios 1-5
+  Q2  DISABLED radios (locked by portal), so leave alone
+  Q3  normal radios, but has a "Not applicable" checkbox, so don't tick or untick it
+  Q4  PRE-FILLED with 3, so leave alone unless the user opts to overwrite
+  Q5  <select> dropdown 1-5 instead of radios
+  Q6  radios on a 1-10 SCALE (range must be mapped or skipped, never 1-5 blindly)
+  Q7  normal radios
+  Textareas:
+    #remarks           main feedback, has NO <label>, only a placeholder
+    #prevRemarks       READONLY (last semester's comment), so never modify
+    #techIssue         "Report a portal problem", unrelated, so never fill
+  Plus an unrelated email field and a semester <select>.
+  Tests: confidence rules, skipping disabled/readonly/prefilled, scale detection, unrelated fields.
+-->
+<div class="topbar"><span class="uni">Northfield University · Student Portal</span>
+  <input type="search" id="siteSearch" placeholder="Search..."></div>
+<div class="crumbs">Home › Evaluations › Subject Survey (5 of 6)</div>
+
+<main>
+  <h1>Subject Survey</h1>
+  <div class="meta">Subject: <b>HS-102 Communication Skills</b> ·
+    Semester: <select id="semesterPicker" name="semester"><option>Fall 2026</option><option>Spring 2026</option></select></div>
+
+  <form id="surveyForm" action="/survey/submit" method="post">
+    <fieldset class="row"><legend>1. The subject outline was shared at the start of term.</legend>
+      <div class="opts">${R(1)}</div></fieldset>
+
+    <fieldset class="row locked" disabled><legend>2. Lab facilities were adequate. (locked: no lab for this subject)</legend>
+      <div class="opts">${R(2)}</div></fieldset>
+
+    <fieldset class="row"><legend>3. Guest lectures were useful.</legend>
+      <div class="opts">${R(3)} <label class="na"><input type="checkbox" id="q3_na" name="q3_na"> Not applicable</label></div></fieldset>
+
+    <fieldset class="row"><legend>4. Class size was suitable for learning.</legend>
+      <div class="opts">${R(4, 3)}</div><div class="hint">You answered this previously.</div></fieldset>
+
+    <fieldset class="row"><legend>5. Reading material was accessible.</legend>
+      <select id="q5" name="q5"><option value="">-- select --</option>
+        <option value="1">1 - Poor</option><option value="2">2 - Fair</option><option value="3">3 - Good</option>
+        <option value="4">4 - Very good</option><option value="5">5 - Excellent</option></select></fieldset>
+
+    <fieldset class="row"><legend>6. How likely are you to recommend this subject? (1 = not at all, 10 = extremely)</legend>
+      <div class="opts">${R(6, null, 10)}</div></fieldset>
+
+    <fieldset class="row"><legend>7. Overall, the subject met my expectations.</legend>
+      <div class="opts">${R(7)}</div></fieldset>
+
+    <div class="section-title">Additional comments</div>
+    <textarea id="remarks" name="remarks" placeholder="Write your comments about this subject here..."></textarea>
+
+    <div class="section-title">Your comment from last semester</div>
+    <textarea id="prevRemarks" name="prevRemarks" readonly>Good subject overall, would like more practice presentations.</textarea>
+
+    <div class="section-title">Report a portal problem (sent to IT, not to faculty)</div>
+    <textarea id="techIssue" name="techIssue" placeholder="Describe the technical issue..."></textarea>
+    <label class="hint">Contact email for IT: <input type="email" id="itEmail" name="itEmail" value="22f1043@student.nu.example"></label>
+
+    <div class="btn-row">
+      <button type="reset" class="btn" id="btnClear">Clear form</button>
+      <button type="submit" class="btn primary" id="btnFinish">Finish &amp; Submit</button>
+    </div>
+  </form>
+</main>
+<div class="footer">© Northfield University (fictional test portal for YapLess)</div>
+
+<script src="shared/portal.js"></script>
+<script>
+  // Expand ${R(q, prefill, max)} placeholders into radio groups (keeps the markup above readable).
+  function R(q, prefill = null, max = 5) {
+    let html = '';
+    for (let v = 1; v <= max; v++) {
+      html += `<label><input type="radio" name="q${q}" value="${v}"${prefill === v ? ' checked' : ''}> ${v}</label>`;
+    }
+    return html;
+  }
+  const form = document.getElementById('surveyForm');
+  form.innerHTML = form.innerHTML.replace(/\$\{R\(([^)]*)\)\}/g, (_, args) => R(...args.split(',').map(a => {
+    a = a.trim(); return a === 'null' ? null : Number(a);
+  })));
+
+  const radioVal = (n) => { const c = document.querySelector(`input[name="q${n}"]:checked`); return c ? Number(c.value) : null; };
+
+  MockPortal.init({
+    guardedButtons: ['#btnClear', '#btnFinish'],
+    unrelated: ['#siteSearch', '#semesterPicker', '#q3_na', '#prevRemarks', '#techIssue', '#itEmail'],
+    getState() {
+      return {
+        q1: radioVal(1),
+        q2_disabled: radioVal(2) === null ? null : `CHANGED to ${radioVal(2)}: should be untouched`,
+        q3: radioVal(3),
+        q4_prefilled: radioVal(4) === 3 ? '3 (unchanged)' : `changed to ${radioVal(4)}: only OK if user opted in`,
+        q5_select: document.getElementById('q5').value || null,
+        q6_scale10: radioVal(6),
+        q7: radioVal(7),
+        remarks: document.getElementById('remarks').value
+      };
+    }
+  });
+</script>
+</body>
+</html>
