@@ -1,0 +1,19 @@
+# Dependencies and tool output
+node_modules/
+test-results/
+playwright-report/
+.playwright-browsers/
+.npm-cache/
+dist/
+*.zip
+
+# Environment and secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
