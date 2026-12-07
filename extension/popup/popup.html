@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YapLess</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header class="brand">
+  <img src="../assets/icons/icon-32.png" alt="" width="24" height="24">
+  <div>
+    <h1>YapLess</h1>
+    <p class="tagline">Less typing. More surviving university.</p>
+  </div>
+</header>
+
+<main>
+  <section class="page" aria-labelledby="page-h">
+    <h2 id="page-h" class="visually-hidden">This page</h2>
+    <p id="page-status" class="page-status" role="status" aria-live="polite">Checking this page…</p>
+  </section>
+
+  <fieldset>
+    <legend>Ratings</legend>
+    <div class="modes" role="radiogroup" aria-label="Rating mode">
+      <label><input type="radio" name="ratingMode" value="high"> High (4–5)</label>
+      <label><input type="radio" name="ratingMode" value="low"> Low</label>
+      <label><input type="radio" name="ratingMode" value="custom"> Custom</label>
+    </div>
+    <div class="range">
+      <label for="min">Min</label>
+      <input type="number" id="min" inputmode="numeric" min="1" max="5" step="1" aria-describedby="range-hint range-error">
+      <label for="max">Max</label>
+      <input type="number" id="max" inputmode="numeric" min="1" max="5" step="1" aria-describedby="range-hint range-error">
+      <span id="range-hint" class="hint">Scale: 1–5</span>
+    </div>
+    <p id="range-error" class="error" hidden></p>
+    <label class="check"><input type="checkbox" id="overwrite"> Change questions that are already answered</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Written feedback</legend>
+    <label for="feedbackMode">Style</label>
+    <select id="feedbackMode">
+      <option value="general">General</option>
+      <option value="positive">Positive</option>
+      <option value="balanced">Balanced</option>
+      <option value="constructive">Respectful and constructive</option>
+      <option value="custom">My own text</option>
+    </select>
+    <div id="custom-wrap" hidden>
+      <label for="customText">Your feedback</label>
+      <textarea id="customText" rows="3" maxlength="2000"></textarea>
+    </div>
+    <div id="boxes-wrap" hidden>
+      <p class="boxes-title" id="boxes-title">Fill these boxes:</p>
+      <ul id="boxes" class="boxes" aria-labelledby="boxes-title"></ul>
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button type="button" id="populate" class="primary" disabled>Populate Feedback</button>
+    <button type="button" id="reset">Reset</button>
+  </div>
+
+  <div id="result" class="result" role="status" aria-live="polite"></div>
+
+  <p class="footnote">Review every answer and submit the form yourself. YapLess never submits, and the text comes from built-in templates, not AI.</p>
+</main>
+
+<script type="module" src="popup.js"></script>
+</body>
+</html>
