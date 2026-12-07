@@ -48,7 +48,20 @@ export async function setSettings(control, patch) {
   await control.evaluate(async (p) => {
     const defaults = { ratingMode: 'high', low: { min: 2, max: 3 }, custom: { min: 3, max: 5 }, feedbackMode: 'positive', customText: '', overwrite: false };
     await chrome.storage.session.set({ settings: { ...defaults, ...p } });
+    await chrome.storage.local.set({ tour: { done: true, step: 0 } }); // tour has its own tests
   }, patch);
+}
+
+/** Sets the first-run guide state (null = never seen). */
+export async function setTour(control, tour) {
+  await control.evaluate(async (t) => {
+    if (t === null) await chrome.storage.local.remove('tour');
+    else await chrome.storage.local.set({ tour: t });
+  }, tour);
+}
+
+export async function getTour(control) {
+  return control.evaluate(async () => (await chrome.storage.local.get('tour')).tour ?? null);
 }
 
 /** Opens the real popup UI in a tab, targeting the portal tab. Resolves once its scan finished. */

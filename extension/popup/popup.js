@@ -4,9 +4,11 @@ import { resolveRange, validateRange, DEFAULT_SCALE } from '../lib/rating-genera
 import { buildPlan, summarize } from '../lib/plan.js';
 import { cryptoRng } from '../lib/rng.js';
 import { activeTabId, scanTab, fillTab } from './orchestrator.js';
+import { ext } from '../lib/browser-api.js';
+import { maybeStartTour, runTour } from './tour.js';
 
 const $ = (id) => document.getElementById(id);
-const area = chrome.storage.session;
+const area = ext.storage.session;
 
 const ui = {
   modeRadios: [...document.querySelectorAll('input[name="ratingMode"]')],
@@ -232,8 +234,14 @@ async function init() {
   // ?tab=<id> lets the automated tests open this page in a tab and target another tab.
   const forced = Number(new URLSearchParams(location.search).get('tab'));
   state.tabId = Number.isInteger(forced) && forced > 0 ? forced : await activeTabId();
-  if (state.tabId == null) { setPageStatus('bad', 'No active tab found.'); return; }
-  await scan();
+  $('help').addEventListener('click', () => runTour(ext.storage.local, 0));
+  if (state.tabId == null) { setPageStatus('bad', 'No active tab found.'); maybeStartTour(ext.storage.local); return; }
+  const scanned = scan();
+  // First-run guide: start once the page check finishes (so the comment-box step can be shown),
+  // but don't keep a new user waiting more than ~1.5 s on slow pages.
+  await Promise.race([scanned, new Promise((r) => setTimeout(r, 1500))]);
+  maybeStartTour(ext.storage.local);
+  await scanned;
 }
 
 init();
