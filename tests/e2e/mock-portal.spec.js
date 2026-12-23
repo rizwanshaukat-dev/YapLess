@@ -165,6 +165,22 @@ test.describe('robustness variants', () => {
   });
 });
 
+test.describe('screen order vs value order (real-portal bug: High showed 1-2 stars)', () => {
+  for (const [mode, settings, min, max] of [['High', { ratingMode: 'high' }, 4, 5], ['Low', { ratingMode: 'low' }, 2, 3], ['Custom 5-5', { ratingMode: 'custom', custom: { min: 5, max: 5 } }, 5, 5]]) {
+    test(`F: reverse-value star radios, ${mode} shows the right number of stars`, async ({ extContext, ext, control }) => {
+      const f = { extContext, ext, control };
+      // The page's hover styling would otherwise light stars under the mouse.
+      const { page, popup, outcome, p } = await run(f, '/survey-reverse-stars.html', settings);
+      expect(outcome.kind, outcome.text).toBe('ok');
+      expectNoHarm(p);
+      await page.mouse.move(0, 0);
+      const shown = (await portal(page)).state.starsShown;
+      expect(shown.every(inRange(min, max)), JSON.stringify(shown)).toBe(true);
+      await closeAll(page, popup);
+    });
+  }
+});
+
 test.describe('repeat runs', () => {
   test('second Populate skips answered questions unless overwrite is on', async ({ extContext, ext, control }) => {
     const f = { extContext, ext, control };

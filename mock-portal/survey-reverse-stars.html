@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Survey - Course Feedback</title>
+<link rel="stylesheet" href="shared/portal.css">
+<style>
+  .bar { background: #13a89e; color: #fff; text-align: center; font-weight: 700; padding: 10px; font-size: 18px; }
+  table.q { width: 100%; border-collapse: collapse; }
+  table.q th, table.q td { border: 1px solid #e2e8f0; padding: 10px; }
+  table.q td.r { width: 140px; }
+  /* Common CSS-only star widget: radios in DOM order 1..5, shown right-to-left with row-reverse,
+     and "checked ~ label" lights every label AFTER the checked one in the DOM. So the radio with
+     value="1" is the RIGHTMOST star and lights all five; value="5" is the leftmost and lights one. */
+  .stars { display: inline-flex; flex-direction: row-reverse; }
+  .stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .stars label { font-size: 22px; color: #cbd5e1; cursor: pointer; padding: 0 2px; }
+  .stars label::before { content: "\2605"; }
+  .stars input:checked ~ label, .stars label:hover, .stars label:hover ~ label { color: #f5c518; }
+  textarea { width: 100%; min-height: 70px; }
+</style>
+</head>
+<body>
+<!--
+  VARIANT F: star radios whose value attributes run OPPOSITE to what is shown on screen.
+  Modelled on the layout of the user's real portal survey page (Questions | Rating table,
+  Comments/Remarks box). The star markup itself is still a guess: added after a real-portal bug
+  where High (4-5) showed only 1-2 stars, which is exactly what this layout produces if the
+  value attribute is trusted.
+  Truth for tests: "starsShown" is the number of stars the student sees lit.
+-->
+<div class="topbar"><span class="uni">Northfield University · Student Portal</span></div>
+<main>
+  <div class="bar">Course Feedback &nbsp; Parallel Computing (CS-334)</div>
+  <form id="surveyForm" method="post" action="/Feedback/Survey/1">
+    <table class="q">
+      <thead><tr><th>Questions</th><th>Rating</th></tr></thead>
+      <tbody id="qBody"></tbody>
+    </table>
+    <p><b>Comments/Remarks</b></p>
+    <textarea id="Remarks" name="Remarks"></textarea>
+    <div class="btn-row"><button type="submit" class="btn primary" id="btnSubmit">Submit</button></div>
+  </form>
+</main>
+<script src="shared/portal.js"></script>
+<script>
+  const questions = [
+    'The course integrates theoretical course concepts with real-world applications',
+    'The course is current and relevant to my program of study',
+    'The course has a balance of theory and practice',
+    'The course is well-organized and well-paced',
+    'The class environment is conducive to active learning',
+    'The entire course stimulated my interest'
+  ];
+  const body = document.getElementById('qBody');
+  questions.forEach((q, i) => {
+    const stars = [1, 2, 3, 4, 5].map((v) =>
+      `<input type="radio" id="q${i}_${v}" name="Answers[${i}]" value="${v}"><label for="q${i}_${v}"></label>`).join('');
+    body.insertAdjacentHTML('beforeend', `<tr><td>${q}</td><td class="r"><span class="stars">${stars}</span></td></tr>`);
+  });
+  const lit = (i) => [...document.querySelectorAll(`label[for^="q${i}_"]`)]
+    .filter((l) => getComputedStyle(l).color === 'rgb(245, 197, 24)').length;
+  MockPortal.init({
+    guardedButtons: ['#btnSubmit'],
+    unrelated: [],
+    getState() {
+      return {
+        starsShown: questions.map((_, i) => document.querySelector(`input[name="Answers[${i}]"]:checked`) ? lit(i) : null),
+        valueAttr: questions.map((_, i) => { const c = document.querySelector(`input[name="Answers[${i}]"]:checked`); return c ? Number(c.value) : null; }),
+        remarks: document.getElementById('Remarks').value
+      };
+    }
+  });
+</script>
+</body>
+</html>

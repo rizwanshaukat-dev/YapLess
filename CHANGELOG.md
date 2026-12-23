@@ -4,6 +4,9 @@ All notable changes to YapLess are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+- Star ratings built from radio buttons whose values run opposite to the stars shown (High showed only 1–2 stars). YapLess now picks stars by where they appear on screen, like a student would.
+
 ## [0.1.0] - 2026-12-08 (beta)
 
 ### Added

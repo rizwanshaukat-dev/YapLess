@@ -38,6 +38,7 @@ The portal looks like ASP.NET WebForms (one `<form id="aspnetForm">` around the 
 | `subject-stars.html` | Custom widget | SVG stars as `role="radio"` spans. Writing the hidden input does nothing; you must click. Character counter that only updates on `input` events |
 | `faculty-spa.html` | Single-page app (React-like) | Form appears ~1.5 s after load, hashed class names, full re-render on every change (stale element refs), controlled textareas that are **wiped** if `input` isn't fired, a sensitive "complaint to HOD" textarea |
 | `subject-edge.html` | Mixed | Disabled question, prefilled answer, "Not applicable" checkbox, `<select>` rating, **1–10 scale**, textarea with no label, readonly textarea, unrelated IT-support textarea and email field |
+| `survey-reverse-stars.html` | CSS-only star radios | Radios in DOM order 1→5 shown right-to-left, so the `value` attribute is the opposite of the stars shown. Added after a real-portal bug where High (4–5) showed 1–2 stars. YapLess must pick stars by screen position |
 | `unsupported.html` | Dashboard | Has radios and a textarea but is **not** a feedback form; YapLess should refuse |
 
 Each page has an HTML comment at the top describing its traps in detail.

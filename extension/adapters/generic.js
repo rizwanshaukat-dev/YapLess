@@ -34,6 +34,55 @@
     return [...document.scripts].filter((s) => !s.src).map((s) => s.textContent).join('\n');
   }
 
+  // ---------- what the student sees ----------
+  // Star widgets often lay radios out in a different order from their value attributes
+  // (e.g. CSS row-reverse with "input:checked ~ label" highlighting). A student picks a rating
+  // by where the star is on screen, so YapLess does the same: the leftmost option is the
+  // lowest rating (rightmost on right-to-left pages). Falls back to value order when the
+  // options aren't laid out in one horizontal row.
+
+  /** The element the student actually sees for a radio: its label, else the input itself. */
+  function radioFace(r) {
+    const candidates = [...(r.labels || [])];
+    const sib = r.nextElementSibling;
+    if (sib && sib.tagName === 'LABEL' && !sib.htmlFor) candidates.push(sib);
+    for (const el of candidates) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) return rect;
+    }
+    const own = r.getBoundingClientRect();
+    return own.width >= 4 && own.height >= 4 ? own : null;
+  }
+
+  /**
+   * Returns a Map radio -> rating, by on-screen position, or null if the layout can't tell.
+   */
+  function visualRatings(radios, scale) {
+    const faces = radios.map(radioFace);
+    if (faces.some((f) => !f)) return null;
+    const cx = faces.map((f) => f.left + f.width / 2);
+    const cy = faces.map((f) => f.top + f.height / 2);
+    const tallest = Math.max(...faces.map((f) => f.height));
+    if (Math.max(...cy) - Math.min(...cy) > tallest) return null; // not one row
+    const order = radios.map((_, i) => i).sort((a, b) => cx[a] - cx[b]);
+    for (let i = 1; i < order.length; i++) if (cx[order[i]] - cx[order[i - 1]] < 2) return null; // overlapping
+    const container = commonAncestor(radios) || radios[0].parentElement;
+    if (getComputedStyle(container).direction === 'rtl') order.reverse();
+    const map = new Map();
+    order.forEach((idx, rank) => map.set(radios[idx], scale.min + rank));
+    return map;
+  }
+
+  /** Function radio -> rating for a radio group (visual position when known, else value). */
+  function radioRater(radios) {
+    const scale = parseScale(radios.map((r) => r.value));
+    const visual = scale && visualRatings(radios, scale);
+    return {
+      rate: (r) => (visual ? visual.get(r) : Number(r.value)),
+      reversed: !!visual && radios.some((r) => visual.get(r) !== Number(r.value))
+    };
+  }
+
   // ---------- rating group discovery ----------
   // Each finder returns groups: { id, kind, scale, question, state, value, controls() }.
 
@@ -55,13 +104,15 @@
       radios.forEach((r) => claimed.add(r));
       const container = commonAncestor(radios) || radios[0].parentElement;
       const checked = radios.find((r) => r.checked);
+      const rater = radioRater(radios);
       groups.push({
         id: `radio:${name}`,
         kind: 'radio',
         scale,
         question: questionText(radios, container),
         state: radios.every(isDisabled) ? 'disabled' : checked ? 'answered' : 'empty',
-        value: checked ? Number(checked.value) : null
+        value: checked ? rater.rate(checked) : null,
+        orderedByScreen: rater.reversed
       });
     }
     return groups;
@@ -312,7 +363,7 @@
     switch (loc.kind) {
       case 'radio': {
         const c = loc.radios.find((r) => r.checked);
-        return { value: c ? Number(c.value) : null, consistent: true };
+        return { value: c ? radioRater(loc.radios).rate(c) : null, consistent: true };
       }
       case 'aria': {
         const c = loc.radios.find((r) => r.getAttribute('aria-checked') === 'true');
@@ -352,7 +403,8 @@
   function applyGroup(loc, value) {
     switch (loc.kind) {
       case 'radio': {
-        const target = loc.radios.find((r) => Number(r.value) === value);
+        const rater = radioRater(loc.radios);
+        const target = loc.radios.find((r) => rater.rate(r) === value);
         if (!target) throw new SafetyError(`no option with value ${value}`);
         assertClickable(target, 'radio');
         target.click(); // native: sets checked and fires input + change
