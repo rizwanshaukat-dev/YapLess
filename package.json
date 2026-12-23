@@ -1,6 +1,6 @@
 {
   "name": "yapless",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Browser extension that fills repetitive university feedback forms from local templates. Never submits.",
   "license": "MIT",

@@ -6,7 +6,7 @@
 
 YapLess is a free, open-source browser extension for **Chrome**, **Microsoft Edge**, **Opera** and **Firefox**. It speeds up the repetitive faculty and subject feedback forms many universities ask students to fill in. It suggests star ratings within a range you choose and writes short, respectful feedback from local templates. You then review everything and submit the form yourself.
 
-> **Status: beta (v0.1.0).** YapLess has been tested only against a fictional mock portal (`mock-portal/`). It has **not** been verified on the real COMSATS evaluation forms yet, because those open only after exams. Always check every answer before you submit.
+> **Status: beta (v0.1.1).** Star ratings were checked by hand on a real COMSATS course feedback form in Opera. Everything else has been tested only against a fictional mock portal (`mock-portal/`). Always check every answer before you submit.
 
 YapLess is designed for the teacher and course evaluation forms on the **COMSATS University Islamabad** student portal. Its detection is generic, so it may also work on similar portals.
 
