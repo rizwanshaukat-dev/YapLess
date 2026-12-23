@@ -21,3 +21,6 @@ desktop.ini
 # Test-only extension build
 .test-extension/
 .test-extension-key.json
+
+# Real-portal screenshots (personal data, never commit)
+/Original portal screenshots/
